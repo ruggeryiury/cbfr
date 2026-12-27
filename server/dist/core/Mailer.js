@@ -1,0 +1,1 @@
+import e from"fastify-plugin";import t from"nodemailer";const n=e(async e=>{if(!e.env.DISABLE_MAIL_SERVICE){let n=t.createTransport({host:e.env.SMTP_HOST,port:e.env.SMTP_PORT,secure:e.env.SMTP_SECURE,auth:{user:e.env.SMTP_USERNAME,pass:e.env.SMTP_PASSWORD}});await n.verify(),e.decorate(`mailer`,n)}});export{n as MailerPlugin};

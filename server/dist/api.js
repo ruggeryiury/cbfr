@@ -1,0 +1,1 @@
+import{create as e}from"axios";const t=e({baseURL:`http://192.168.15.5:3000/api/v1`,validateStatus:e=>e<500}),n={users:{login:e=>t.post(`users/login`,e),register:e=>t.post(`users/login`,e)}};export{n as serverAPI,t as serverAxios};

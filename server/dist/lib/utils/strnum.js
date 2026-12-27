@@ -1,0 +1,1 @@
+const e=(e,t)=>{if(!t)return e;for(let n of Object.keys(t)){let r=t[n]??n;e=e.replaceAll(`{{${n}}}`,r.toString())}return e};export{e as interpolateStr};

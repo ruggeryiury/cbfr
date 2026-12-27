@@ -1,0 +1,1 @@
+import e from"zod";const t=e.object({content:e.coerce.string().pipe(e.base64url()),version:e.coerce.number().pipe(e.int())});export{t as getPointByQRCodeQuerystring};

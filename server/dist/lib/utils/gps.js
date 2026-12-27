@@ -1,0 +1,1 @@
+const e=(e,t,n=20)=>{let r=e=>Math.PI/180*e,i=r(e.lat),a=r(t.lat),o=r(t.lat-e.lat),s=r(t.lon-e.lon),c=Math.sin(o/2)**2+Math.cos(i)*Math.cos(a)*Math.sin(s/2)**2,l=6371e3*(2*Math.atan2(Math.sqrt(c),Math.sqrt(1-c))),u=l.toFixed(2);return{distance:l,roundedDistance:u.endsWith(`.00`)?u.slice(0,-3):u,radiusMeters:n,isWithinRadius:l<=n}};export{e as calculateDistanceFromPoints};

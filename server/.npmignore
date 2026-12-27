@@ -1,0 +1,10 @@
+src-*/
+*.tgz
+.env
+.npmignore
+.prettierignore
+eslint.config.ts
+pnpm-*.yaml
+prettier.config.ts
+tsconfig.json
+tsdown.config.ts

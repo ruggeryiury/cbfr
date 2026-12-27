@@ -10,4 +10,7 @@ export default defineConfig({
 	optimizeDeps: {
 		exclude: ['type-fest'],
 	},
+	server: {
+		allowedHosts: true,
+	},
 })

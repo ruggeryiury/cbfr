@@ -38,7 +38,11 @@ export interface UserBearerAuthFunctionOptions {
 export const userBearerAuth = (options?: UserBearerAuthFunctionOptions): FastifyAuthFunction => {
 	const { active, admin, verified } = useDefaultOptions<UserBearerAuthFunctionOptions>({ admin: false, active: true, verified: false }, options)
 	return async (req) => {
-		await req.jwtVerify()
+		try {
+			await req.jwtVerify()
+		} catch {
+			throw new ServerError('err_invalid_auth_token')
+		}
 
 		if (!req.user) throw new ServerError('err_auth_token')
 

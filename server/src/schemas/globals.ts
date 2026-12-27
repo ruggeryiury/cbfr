@@ -1,5 +1,7 @@
 import z from 'zod'
 
+import { COUNTRY_CODES } from '../constants'
+
 // #region genericServerResponse
 export const genericServerResponse = z.object({
 	statusCode: z.int(),
@@ -58,3 +60,9 @@ export const decodedUserTokenObjectSchema = z.object({
 	exp: z.int(),
 })
 export type DecodedUserTokenObject = z.infer<typeof decodedUserTokenObjectSchema>
+
+export const countryCodeSchema = z.enum(COUNTRY_CODES)
+export const countryCodeWithNullSchema = countryCodeSchema.nullable()
+
+export type CountryCode = z.infer<typeof countryCodeSchema>
+export type CountryCodeWithNull = z.infer<typeof countryCodeWithNullSchema>

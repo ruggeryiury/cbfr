@@ -3,7 +3,8 @@ import { ZodError } from 'zod'
 
 import type { GenericServerResponse } from '@schemas'
 
-import { ServerError, httpCodes } from './Response'
+import { HTTP_CODES } from '../constants'
+import { ServerError } from './Response'
 
 /**
  * Formats the first Zod validation issue into a Fastify-compatible validation error response.
@@ -32,6 +33,7 @@ export const formatZodValidationError = (error: ZodError, location: string = 'bo
  */
 export const ErrorHandlers = fp((fastify, _, done) => {
 	fastify.setErrorHandler((error, _, reply) => {
+		// console.error(error, JSON.stringify(error))
 		if (error instanceof ServerError) {
 			const responseData = {
 				statusCode: error.statusCode,
@@ -45,14 +47,23 @@ export const ErrorHandlers = fp((fastify, _, done) => {
 			return reply.status(responseData.statusCode).send(responseData)
 		} else if (error instanceof Error && 'code' in error && 'statusCode' in error) {
 			// if (fastify.isDev() && JSON.parse(JSON.stringify(error)).cause?.message) console.log(JSON.parse(JSON.stringify(error)).cause?.message)
-			const responseData = { statusCode: error.statusCode, statusName: httpCodes[error.statusCode as keyof typeof httpCodes], code: (error.code as string).toLowerCase(), message: error.message } as GenericServerResponse
+
+			let code = typeof error.code === 'string' ? error.code.toLowerCase() : 'bad_request'
+			switch (code) {
+				case 'fst_err_validation':
+					code = 'validation_error'
+					break
+				default:
+					break
+			}
+			const responseData = { statusCode: error.statusCode, statusName: HTTP_CODES[error.statusCode as keyof typeof HTTP_CODES], code, message: error.message } as GenericServerResponse
 
 			return reply.status(responseData.statusCode as number).send(responseData)
 		} else if (error instanceof Error) {
-			const responseData = { statusCode: 500, statusName: httpCodes[500], code: 'unknown_server_error', message: 'An unknown error has occurred', error: !fastify.isDev() ? undefined : { ...error } }
+			const responseData = { statusCode: 500, statusName: HTTP_CODES[500], code: 'unknown_server_error', message: 'An unknown error has occurred', error: !fastify.isDev() ? undefined : { ...error } }
 			return reply.status(responseData.statusCode).send(responseData)
 		} else {
-			const responseData = { statusCode: 500, statusName: httpCodes[500], code: 'unknown_server_error', message: 'An unknown error has occurred', error: !fastify.isDev() ? undefined : typeof error === 'object' ? { ...error } : undefined }
+			const responseData = { statusCode: 500, statusName: HTTP_CODES[500], code: 'unknown_server_error', message: 'An unknown error has occurred', error: !fastify.isDev() ? undefined : typeof error === 'object' ? { ...error } : undefined }
 
 			return reply.status(responseData.statusCode).send(responseData)
 		}

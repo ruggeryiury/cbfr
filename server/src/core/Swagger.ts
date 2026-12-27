@@ -2,7 +2,8 @@ import { ZodAny, ZodNonOptional, ZodObject, ZodOptional, ZodUnknown, z } from 'z
 
 import { genericServerResponse } from '@schemas'
 
-import { type HTTPStatusCodes, type ServerErrorCodeType, httpCodes, serverCodeMap } from './Response'
+import { type HTTPStatusCodes, HTTP_CODES } from '../constants'
+import { type ServerErrorCodeType, serverCodeMap } from './Response'
 
 /**
  * A class with helper methods to generate response schemas for Swagger documentation.
@@ -22,7 +23,7 @@ export class Swagger {
 		const newStatusCode = hasStatus ? serverCodeMap[code as keyof typeof serverCodeMap][0] : (serverCodeMap.internal_server_error[0] as HTTPStatusCodes)
 		let schema = genericServerResponse.extend({
 			statusCode: z.literal(newStatusCode),
-			statusName: z.literal(httpCodes[newStatusCode]),
+			statusName: z.literal(HTTP_CODES[newStatusCode]),
 		})
 
 		if (dataSchema)

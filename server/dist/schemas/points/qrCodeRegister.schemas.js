@@ -1,0 +1,1 @@
+import e from"zod";const t=e.object({lat:e.float64(),lon:e.float64(),content:e.string(),version:e.int()});export{t as qrCodeRegisterBody};

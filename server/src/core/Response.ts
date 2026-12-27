@@ -1,87 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { LiteralUnion } from 'type-fest'
 
+import { type CodeMapObject, type HTTPCodeNames, type HTTPStatusCodes, HTTP_CODES } from '../constants'
 import { interpolateStr } from '../lib/utils/strnum'
-
-// #region HTTP Codes
-
-export const httpCodes = {
-	// 1xx: Informational
-	100: 'Continue',
-	101: 'Switching Protocols',
-	102: 'Processing',
-	103: 'Early Hints',
-
-	// 2xx: Success
-	200: 'OK',
-	201: 'Created',
-	202: 'Accepted',
-	203: 'Non-Authoritative Information',
-	204: 'No Content',
-	205: 'Reset Content',
-	206: 'Partial Content',
-	207: 'Multi-Status',
-	208: 'Already Reported',
-	226: 'IM Used',
-
-	// 3xx: Redirection
-	300: 'Multiple Choices',
-	301: 'Moved Permanently',
-	302: 'Found',
-	303: 'See Other',
-	304: 'Not Modified',
-	305: 'Use Proxy',
-	307: 'Temporary Redirect',
-	308: 'Permanent Redirect',
-
-	// 4xx: Client Errors
-	400: 'Bad Request',
-	401: 'Unauthorized',
-	402: 'Payment Required',
-	403: 'Forbidden',
-	404: 'Not Found',
-	405: 'Method Not Allowed',
-	406: 'Not Acceptable',
-	407: 'Proxy Authentication Required',
-	408: 'Request Timeout',
-	409: 'Conflict',
-	410: 'Gone',
-	411: 'Length Required',
-	412: 'Precondition Failed',
-	413: 'Payload Too Large',
-	414: 'URI Too Long',
-	415: 'Unsupported Media Type',
-	416: 'Range Not Satisfiable',
-	417: 'Expectation Failed',
-	418: "I'm a Teapot",
-	421: 'Misdirected Request',
-	422: 'Unprocessable Entity',
-	423: 'Locked',
-	424: 'Failed Dependency',
-	425: 'Too Early',
-	426: 'Upgrade Required',
-	428: 'Precondition Required',
-	429: 'Too Many Requests',
-	431: 'Request Header Fields Too Large',
-	451: 'Unavailable For Legal Reasons',
-
-	// 5xx: Server Errors
-	500: 'Internal Server Error',
-	501: 'Not Implemented',
-	502: 'Bad Gateway',
-	503: 'Service Unavailable',
-	504: 'Gateway Timeout',
-	505: 'HTTP Version Not Supported',
-	506: 'Variant Also Negotiates',
-	507: 'Insufficient Storage',
-	508: 'Loop Detected',
-	510: 'Not Extended',
-	511: 'Network Authentication Required',
-} as const
-
-export type HTTPStatusCodes = keyof typeof httpCodes
-export type HTTPCodeNames = (typeof httpCodes)[HTTPStatusCodes]
-export type CodeMapObject = Record<string, [HTTPStatusCodes, string]>
 
 // #region Server Code Map
 export const serverCodeMap = {
@@ -175,7 +96,7 @@ export const serverCodeMap = {
 	err_replay_no_valid_players: [400, 'Provided YARG REPLAY file only contains players that played using custom engines unsupported by the server'],
 	resend_verification_email_accepted: [200, 'If this account exists and needs verification, a new e-mail has been sent'],
 	password_change_req_accepted: [200, 'If an account with that email exists, a password reset link has been sent'],
-	err_invalid_auth_token: [401, 'Provided authorization token is invalid'],
+	err_invalid_auth_token: [401, 'Provided authorization token is invalid or no authorization in request headers'],
 	email_verification_success: [200, 'Your e-mail has been successfully verified'],
 	password_reset_success: [200, 'Your password has been successfully reset'],
 	reset_password_disabled: [503, 'The password reset function is disabled momentarily. Please try again later'],
@@ -252,7 +173,7 @@ export class ServerError extends Error {
 			super(options in serverCodeMap ? serverCodeMap[options as ReplyCodeNames][1] : serverCodeMap.unknown_server_error[1])
 			this.error = undefined
 			this.statusCode = options in serverCodeMap ? serverCodeMap[options as ReplyCodeNames][0] : serverCodeMap.unknown_server_error[0]
-			this.statusName = httpCodes[this.statusCode]
+			this.statusName = HTTP_CODES[this.statusCode]
 			this.code = options
 
 			this.name = 'ServerError'
@@ -263,7 +184,7 @@ export class ServerError extends Error {
 		super(m || (c in serverCodeMap ? interpolateStr(serverCodeMap[c as ReplyCodeNames][1], mv) : serverCodeMap.unknown_server_error[1]))
 		this.error = undefined
 		this.statusCode = c in serverCodeMap ? serverCodeMap[c as ReplyCodeNames][0] : serverCodeMap.unknown_server_error[0]
-		this.statusName = httpCodes[this.statusCode]
+		this.statusName = HTTP_CODES[this.statusCode]
 		this.code = c
 		if (d) this.data = d
 
@@ -283,7 +204,7 @@ export function success<T extends Record<string, unknown>>(_: FastifyRequest, re
 	if (typeof options === 'string') {
 		const message = options in serverCodeMap ? serverCodeMap[options as ReplyCodeNames][1] : serverCodeMap.unknown_server_error[1]
 		const statusCode = options in serverCodeMap ? serverCodeMap[options as ReplyCodeNames][0] : serverCodeMap.unknown_server_error[0]
-		const statusName = httpCodes[statusCode]
+		const statusName = HTTP_CODES[statusCode]
 		const code = options
 
 		const responseData = {
@@ -300,7 +221,7 @@ export function success<T extends Record<string, unknown>>(_: FastifyRequest, re
 	const { code: c, message: m, messageValues, data } = options
 	const message = m || (c in serverCodeMap ? interpolateStr(serverCodeMap[c as ReplyCodeNames][1], messageValues) : serverCodeMap.unknown_server_error[1])
 	const statusCode = c in serverCodeMap ? serverCodeMap[c as ReplyCodeNames][0] : serverCodeMap.unknown_server_error[0]
-	const statusName = httpCodes[statusCode]
+	const statusName = HTTP_CODES[statusCode]
 	const code = c
 
 	const responseData = {

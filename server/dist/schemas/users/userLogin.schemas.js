@@ -1,0 +1,1 @@
+import e from"zod";import{genericEmail as t,genericPassword as n,genericServerResponse as r,tokenString as i}from"../globals.js";const a=e.object({email:t,password:n}),o=r.extend({data:e.object({token:i})});export{a as userLoginBody,o as userLoginSuccessData};

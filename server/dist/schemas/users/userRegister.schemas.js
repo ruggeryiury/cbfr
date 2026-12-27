@@ -1,0 +1,1 @@
+import e from"zod";import{countryCodeSchema as t,genericEmail as n,genericPassword as r,genericUsername as i}from"../globals.js";const a=e.object({username:i,email:n,password:r,country:t});export{a as userRegisterBody};

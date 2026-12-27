@@ -1,0 +1,1 @@
+import e from"fastify-plugin";const t=e((e,t,n)=>{e.decorate(`env`,e.getEnvs()),e.decorate(`isDev`,function(){return(e.getEnvs().NODE_ENV??`production`)===`development`}),n()});export{t as ServerEnv};

@@ -69,7 +69,7 @@ export class ServerInit {
 		})
 		await app.register(rateLimitPlugin, {
 			max: 50,
-			timeWindow: 3600 * 1, // 1 Minute
+			timeWindow: 1000 * 60, // 1 Minute
 			errorResponseBuilder(_, context) {
 				throw new ServerError({ code: 'too_many_requests', messageValues: { count: context.after } })
 			},
@@ -107,7 +107,8 @@ export class ServerInit {
 					},
 					servers: [{ url: 'http://localhost:3000', description: 'Development server' }],
 					tags: [
-						// { name: 'Login/Register', description: 'Endpoints to register and authorize users to the system' },
+						{ name: 'Login/Register', description: 'Endpoints to register and authorize users to the system' },
+						{ name: 'Points/GPS', description: 'Endpoints related to coordinates and QR code reading and processing' },
 						// { name: 'E-mail Verification', description: 'Endpoints to verify and resend verification tokens' },
 						// { name: 'Password Reset', description: 'Endpoints to change and confirm password reset requests' },
 						// { name: 'Admin', description: 'Endpoints related to administrator data and operations' },

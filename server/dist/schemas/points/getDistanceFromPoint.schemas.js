@@ -1,0 +1,1 @@
+import e from"zod";const t=e.object({lat:e.coerce.number().pipe(e.float64()),lon:e.coerce.number().pipe(e.float64())});export{t as getDistanceFromPointQuerystring};

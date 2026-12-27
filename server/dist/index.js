@@ -1,0 +1,6 @@
+import e,{LogController as t}from"fastify";import{BinaryWriter as n}from"node-lib";import r from"qrcode";import{QRCodeContent as i}from"./core/QRCodeContent.js";import{ServerInit as a}from"./core/ServerInit.js";import{ServerLog as o}from"./core/ServerLog.js";import{ServerRouter as s}from"./core/ServerRouter.js";const c=new n;c.writeUTF8(`Para mais detalhes deste QR Code, acesse cbfr.com.br e leia o QR Code pelo site!
+1
+`);const l=i.encryptData(Buffer.from(`6b2eb1e190540ded408eb9c8`,`hex`));c.write(l.toString(`base64url`)),console.log(l.toString(`base64url`)),console.log(await r.toString(c.toBuffer().toString(`utf-8`),{type:`utf8`,width:25,errorCorrectionLevel:`Q`}));try{let n=e({logController:new t({disableRequestLogging:!0})}).withTypeProvider();await a.init(n),await s.init(n);let r=n.isDev();o.writeCascade([`CBFR Server v1.0.0
+`,r?`${o.chalk.bgYellow(o.chalk.black(` DEVELOPMENT MODE `))}
+`:``,`
+`]),o.logCascade([`Server listening at:`,o.chalk.bgBlue(o.chalk.black(` ${o.getNetInterfacePort(n)} `)),``]),r&&o.logCascade([`Check the Server API Documentation:`,o.chalk.bgGreen(o.chalk.black(` ${o.getNetInterfacePort(n)}/docs `)),``]),await n.ready(),await n.listen({port:n.env.PORT,host:n.env.HOST??(n.isDev()?`0.0.0.0`:`localhost`)})}catch(e){console.error(e),process.exit(1)}export{};
